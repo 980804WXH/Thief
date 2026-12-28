@@ -21,7 +21,8 @@
 
 <script>
 import db from "../../main/utils/db";
-import { ipcRenderer, remote } from "electron";
+import { ipcRenderer } from "electron";
+import remote from "@electron/remote";
 import { on } from "cluster";
 
 export default {

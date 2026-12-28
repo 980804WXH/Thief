@@ -32,6 +32,22 @@
 - 其他摸鱼模式无区别
 
 
+## Apple Silicon（arm64）构建
+
+原版 4.0.0 基于 Electron 8（仅 `darwin-x64`），本分支对构建工具链做了适配，业务代码与 `process.platform === 'darwin'` 判断无需改动：
+
+- Electron 28 + electron-builder 24，新增 `build:mac:arm64` 与 `build:mac:universal` 产出原生 arm64 包
+- `node-sass` 替换为 Dart Sass（`sass` + `sass-loader@10`），移除 `sass-loader?indentedSyntax` 旧写法
+- `remote` 迁移到 `@electron/remote`，主进程初始化并对每个窗口 `enable(webContents)`；窗口显式 `contextIsolation: false`
+- webpack 4 在现代 Node 上需 `NODE_OPTIONS=--openssl-legacy-provider`，已内置于 mac 构建脚本
+
+```sh
+npm install
+npm run build:mac:arm64      # 或 npm run build:mac:universal
+```
+
+CI 见 `.github/workflows/build-mac-arm64.yml`，在 macos-15 runner 上构建并用 `lipo -archs` 校验产物架构。
+
 ## 联系我
 
 

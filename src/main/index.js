@@ -6,6 +6,8 @@ import stock from './utils/stock'
 import ad from './utils/ad'
 import request from 'request'
 
+const remoteMain = require('@electron/remote/main')
+
 const { TouchBarButton, TouchBarSpacer } = TouchBar
 
 let touchBarText = null;
@@ -160,7 +162,8 @@ function createVideo() {
         resizable: true,
         frame: frame,
         webPreferences: {
-            nodeIntegration: true
+            nodeIntegration: true,
+            contextIsolation: false
         },
     })
 
@@ -203,7 +206,8 @@ function createPdf() {
         resizable: true,
         frame: frame,
         webPreferences: {
-            nodeIntegration: true
+            nodeIntegration: true,
+            contextIsolation: false
         },
     })
 
@@ -247,6 +251,7 @@ function createWeb() {
         frame: frame,
         webPreferences: {
             nodeIntegration: true,
+            contextIsolation: false,
             webviewTag: true
         },
     })
@@ -285,6 +290,7 @@ function createSoSetting() {
         minimizable: false,
         webPreferences: {
             nodeIntegration: true,
+            contextIsolation: false,
         },
     })
 
@@ -317,6 +323,7 @@ function createWindownSetting() {
         minimizable: false,
         webPreferences: {
             nodeIntegration: true,
+            contextIsolation: false,
         },
     })
 
@@ -372,6 +379,7 @@ function createWindownDesktop() {
         x: y,
         webPreferences: {
             nodeIntegration: true,
+            contextIsolation: false,
         },
     })
 
@@ -418,6 +426,7 @@ function createWindownBarDesktop() {
         transparent: true,
         webPreferences: {
             nodeIntegration: true,
+            contextIsolation: false,
         },
         // maximizable: false
         // y: 600,
@@ -1215,7 +1224,13 @@ ipcMain.on('videoOpacity', function(e, v) {
 //   app.quit()
 // }
 
-app.on('ready', init)
+app.on('ready', () => {
+    remoteMain.initialize()
+    app.on('browser-window-created', (_, window) => {
+        remoteMain.enable(window.webContents)
+    })
+    init()
+})
 
 app.on('window-all-closed', () => {
     db.set("auto_page", "0");
