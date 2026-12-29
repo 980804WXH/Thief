@@ -22,7 +22,7 @@
 <script>
 import db from "../../main/utils/db";
 import { ipcRenderer } from "electron";
-import remote from "@electron/remote";
+const remote = require("@electron/remote");
 import { on } from "cluster";
 
 export default {

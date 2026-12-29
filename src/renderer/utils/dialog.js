@@ -1,6 +1,8 @@
 'use strict';
 
-import remote from '@electron/remote'
+// @electron/remote is CommonJS with only named exports and __esModule=true;
+// a default import resolves to undefined under webpack 4's interop helper.
+const remote = require('@electron/remote')
 
 export default {
     showOpenFile(callback) {
