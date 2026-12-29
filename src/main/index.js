@@ -171,7 +171,8 @@ function createVideo() {
     webContents.on('did-finish-load', () => {
         webContents.setZoomFactor(1);
         webContents.setVisualZoomLevelLimits(1, 1);
-        webContents.setLayoutZoomLevelLimits(0, 0);
+        // setLayoutZoomLevelLimits() was removed in Electron 9 (Chromium dropped
+        // layout zoom limit overrides); layout zoom is now fixed to 0.25 - 5.0.
     })
 
     videoWindow.loadURL(videoURL)
@@ -215,7 +216,8 @@ function createPdf() {
     webContents.on('did-finish-load', () => {
         webContents.setZoomFactor(1);
         webContents.setVisualZoomLevelLimits(1, 1);
-        webContents.setLayoutZoomLevelLimits(0, 0);
+        // setLayoutZoomLevelLimits() was removed in Electron 9 (Chromium dropped
+        // layout zoom limit overrides); layout zoom is now fixed to 0.25 - 5.0.
     })
 
     pdfWindow.loadURL(pdfURL)
@@ -260,7 +262,8 @@ function createWeb() {
     webContents.on('did-finish-load', () => {
         webContents.setZoomFactor(1);
         webContents.setVisualZoomLevelLimits(1, 1);
-        webContents.setLayoutZoomLevelLimits(0, 0);
+        // setLayoutZoomLevelLimits() was removed in Electron 9 (Chromium dropped
+        // layout zoom limit overrides); layout zoom is now fixed to 0.25 - 5.0.
     })
 
     webWindow.loadURL(webURL)
@@ -298,7 +301,8 @@ function createSoSetting() {
     webContents.on('did-finish-load', () => {
         webContents.setZoomFactor(1);
         webContents.setVisualZoomLevelLimits(1, 1);
-        webContents.setLayoutZoomLevelLimits(0, 0);
+        // setLayoutZoomLevelLimits() was removed in Electron 9 (Chromium dropped
+        // layout zoom limit overrides); layout zoom is now fixed to 0.25 - 5.0.
     })
 
     soWindow.loadURL(soURL)
@@ -331,7 +335,8 @@ function createWindownSetting() {
     webContents.on('did-finish-load', () => {
         webContents.setZoomFactor(1);
         webContents.setVisualZoomLevelLimits(1, 1);
-        webContents.setLayoutZoomLevelLimits(0, 0);
+        // setLayoutZoomLevelLimits() was removed in Electron 9 (Chromium dropped
+        // layout zoom limit overrides); layout zoom is now fixed to 0.25 - 5.0.
     })
 
     settingWindow.loadURL(settingURL)
@@ -387,7 +392,8 @@ function createWindownDesktop() {
     webContents.on('did-finish-load', () => {
         webContents.setZoomFactor(1);
         webContents.setVisualZoomLevelLimits(1, 1);
-        webContents.setLayoutZoomLevelLimits(0, 0);
+        // setLayoutZoomLevelLimits() was removed in Electron 9 (Chromium dropped
+        // layout zoom limit overrides); layout zoom is now fixed to 0.25 - 5.0.
     })
 
     desktopWindow.loadURL(desktopURL)
@@ -439,7 +445,8 @@ function createWindownBarDesktop() {
     webContents.on('did-finish-load', () => {
         webContents.setZoomFactor(1);
         webContents.setVisualZoomLevelLimits(1, 1);
-        webContents.setLayoutZoomLevelLimits(0, 0);
+        // setLayoutZoomLevelLimits() was removed in Electron 9 (Chromium dropped
+        // layout zoom limit overrides); layout zoom is now fixed to 0.25 - 5.0.
     })
 
     desktopBarWindow.loadURL(desktopURL)
@@ -702,8 +709,8 @@ function checkUpdate() {
                 buttons: ['是', '否'],
                 icon: image
             }
-            dialog.showMessageBox(options, function(index) {
-                if (index == 0) {
+            dialog.showMessageBox(options).then(function(result) {
+                if (result.response === 0) {
                     shell.openExternal('https://github.com/cteamx/Thief/releases')
                 }
             })
@@ -798,8 +805,8 @@ function createKey() {
             buttons: ['打开文档', '否'],
             icon: image
         }
-        dialog.showMessageBox(options, function(index) {
-            if (index == 0) {
+        dialog.showMessageBox(options).then(function(result) {
+            if (result.response === 0) {
                 shell.openExternal('https://thief.im/#/use?id=%e5%bc%82%e5%b8%b8%e6%b1%87%e6%80%bb')
             }
         })
