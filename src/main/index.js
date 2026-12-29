@@ -1100,6 +1100,22 @@ ipcMain.on('jump_page', function() {
     NextPage();
 })
 
+// The renderer measures how many characters fit its window and reports it.
+// Re-render the current page (without turning it) so the text fills the
+// window on startup and after every resize / font-size change.
+ipcMain.on('page_capacity', function(e, value) {
+    let capacity = parseInt(value) || 0
+    if (capacity < 1) capacity = 0
+    if (capacity > 4000) capacity = 4000
+
+    if (capacity === book.capacity) return
+    book.capacity = capacity
+
+    if (db.get('curr_model') === '2') {
+        updateText(book.getJumpingPage())
+    }
+})
+
 ipcMain.on('MouseAction', function(e, v) {
     if (desktopWindow != null) {
         if (v == "1") {

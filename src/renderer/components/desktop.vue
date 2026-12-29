@@ -44,6 +44,7 @@ export default {
     var that = this;
     ipcRenderer.on("bg_text_color", function(event, message) {
       that.onLoad();
+      that.measure();
     });
 
     ipcRenderer.on("text", function(event, message) {
@@ -62,8 +63,45 @@ export default {
         that.display_css = "text mar-top";
       }
     });
+
+    this.$nextTick(() => this.measure(true));
+    window.addEventListener("resize", this.measure);
+  },
+  beforeDestroy() {
+    window.removeEventListener("resize", this.measure);
   },
   methods: {
+    measure(immediate) {
+      clearTimeout(this._capacityTimer);
+      const report = () => {
+        const capacity = this.measureCapacity();
+        if (capacity > 0 && capacity !== this._lastCapacity) {
+          this._lastCapacity = capacity;
+          ipcRenderer.send("page_capacity", capacity);
+        }
+      };
+      if (immediate === true) report();
+      else this._capacityTimer = setTimeout(report, 150);
+    },
+    measureCapacity() {
+      const el = document.querySelector(".container") || document.body;
+      const cs = window.getComputedStyle(el);
+      const fontSize =
+        parseFloat(cs.fontSize) || parseFloat(db.get("font_size")) || 14;
+      // .text / .texts have 10px padding on each side
+      const width = el.clientWidth - 20;
+      const height = el.clientHeight;
+      if (width <= 0 || height <= 0) return 0;
+
+      const ctx = document.createElement("canvas").getContext("2d");
+      ctx.font = fontSize + "px " + (cs.fontFamily || "sans-serif");
+      const sample = "中文测试一二三四五六七八九十abcdefghij,。 ";
+      const avg = ctx.measureText(sample).width / sample.length || fontSize;
+      const cols = Math.floor(width / avg);
+      const rows = Math.floor(height / (fontSize * 1.3));
+      // leave room for the " 38/73492" page indicator
+      return Math.max(1, cols * rows - 16);
+    },
     onLoad() {
       var bg_color = db.get("bg_color");
       var txt_color = db.get("txt_color");

@@ -13,7 +13,10 @@ export default {
             start: 0,
             end: this.page_size,
             filePath: "",
-            errCode: false
+            errCode: false,
+            // Characters that fit the desktop window, measured by the renderer.
+            // 0 means fall back to the manual `page_size` setting.
+            capacity: 0
         };
     },
     getSize(text) {
@@ -40,7 +43,8 @@ export default {
                 page = curr_page + 1;
             }
         } else if (type === "curr") {
-            page = curr_page;
+            // A larger window means fewer pages; keep the current page in range.
+            page = Math.min(Math.max(1, parseInt(curr_page) || 1), Math.max(1, this.page));
         }
 
         this.curr_page_number = page;
@@ -79,18 +83,13 @@ export default {
         var is_english = db.get("is_english");
         var curr_model = db.get("curr_model");
 
-        if (is_english === true) {
-            if (curr_model === "1") {
-                this.page_size = db.get("page_size");
-            } else {
-                this.page_size = db.get("page_size");
-            }
+        // In window modes the renderer measures how many characters actually
+        // fit, so the text fills the window instead of a fixed 20 characters.
+        // Taskbar mode has no window and must keep the manual page_size.
+        if (this.capacity > 0 && curr_model !== "1") {
+            this.page_size = this.capacity;
         } else {
-            if (curr_model === "1") {
-                this.page_size = db.get("page_size");
-            } else {
-                this.page_size = db.get("page_size");
-            }
+            this.page_size = db.get("page_size");
         }
     },
     soText(so) {
